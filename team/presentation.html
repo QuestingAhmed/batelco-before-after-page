@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Private page</title>
+<style>
+html{background:#0b1220;color:#fff;font-family:Kanit,"Segoe UI",system-ui,sans-serif}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+form{width:min(92vw,380px);box-sizing:border-box;padding:28px 24px;border:1px solid #2a3654;border-radius:16px;background:#121a2c;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+h1{margin:0 0 8px;font-size:22px;font-weight:600}
+p{margin:0 0 18px;color:#b7c0d4;font-size:14px;line-height:1.45}
+label{display:block;margin-bottom:8px;font-size:13px;color:#d5dbe8}
+input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #3a4766;border-radius:10px;background:#0b1220;color:#fff;font-size:16px}
+button{margin-top:14px;width:100%;padding:12px 14px;border:0;border-radius:10px;background:#d50037;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.7;cursor:default}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#error{min-height:20px;margin:10px 0 0;color:#ff8aa3;font-size:13px}
+</style>
+</head>
+<body>
+<form>
+<h1>This page is private</h1>
+<p>Enter the passphrase to open it.</p>
+<label for="pass">Passphrase</label>
+<input id="pass" type="text" style="-webkit-text-security:disc" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" autofocus>
+<button type="submit">Open</button>
+<p id="error" role="alert"></p>
+</form>
+<script src="vault.js"></script>
+<script>
+(function () {
+  var form = document.querySelector('form'), input = document.getElementById('pass'), button = document.querySelector('button'), error = document.getElementById('error');
+  if (!('serviceWorker' in navigator) || !window.crypto || !crypto.subtle || !window.indexedDB || !window.DecompressionStream) {
+    error.textContent = 'This browser cannot open the page. Copy the link into Edge, Chrome or Safari, not in a private window.';
+    button.disabled = true;
+    return;
+  }
+  // The worker decrypts the pages from then on, so the same address only has to be loaded again.
+  function enter() {
+    return navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () {
+      if (navigator.serviceWorker.controller) return;
+      return new Promise(function (done) { navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }); setTimeout(done, 3000); });
+    }).then(function () { location.reload(); });
+  }
+  // Ctrl+F5 goes around the worker and lands here although the passphrase was given: go back in, once.
+  var tried = false;
+  try { tried = sessionStorage.getItem('team-retry') === '1'; sessionStorage.removeItem('team-retry'); } catch (e) { tried = true; }
+  if (!tried) vault.savedKey().then(function (key) {
+    if (!key) return;
+    return vault.manifest(key).then(function () { sessionStorage.setItem('team-retry', '1'); return enter(); });
+  }).catch(function () {});
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true; button.textContent = 'Opening…'; error.textContent = '';
+    vault.unlock(input.value).then(function (right) {
+      if (right) return enter();
+      error.textContent = 'That passphrase is not right.';
+      button.disabled = false; button.textContent = 'Open'; input.select();
+    }).catch(function () {
+      error.textContent = 'The page could not be loaded. Check the connection and try again.';
+      button.disabled = false; button.textContent = 'Open';
+    });
+  });
+})();
+</script>
+</body>
+</html>

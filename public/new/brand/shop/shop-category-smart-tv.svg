@@ -1,0 +1,12 @@
+<svg width="29" height="20" viewBox="0 0 29 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#shop-category-smart-tv-clip)">
+<path d="M10.992 19.03H18.842V19.235C18.842 19.636 18.517 19.961 18.116 19.961H11.693C11.306 19.961 10.992 19.647 10.992 19.26V19.03Z" fill="#D50037"/>
+<path d="M16.672 17.966H13.161V19.496H16.672V17.966Z" fill="#D50037"/>
+<path d="M28.841 0.005L1.863 0.002V0H0V15.309C0 16.168 0.696 16.864 1.555 16.864H1.864L28.842 16.866L28.841 0.005Z" fill="#202945"/>
+</g>
+<defs>
+<clipPath id="shop-category-smart-tv-clip">
+<rect width="28.841" height="19.961" fill="white"/>
+</clipPath>
+</defs>
+</svg>
