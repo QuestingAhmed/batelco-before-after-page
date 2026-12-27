@@ -1,6 +1,6 @@
 // Shared by the passphrase page and the worker. Every file is AES-256-GCM: 12 bytes of iv, then the data. d/list starts with 16 bytes of salt.
 (function (self) {
-  var BASE = new URL('./', self.document ? document.currentScript.src : self.location.href).href, DB = 'vault ' + BASE, HOURS = 12, ROUNDS = 1000000;
+  var BASE = new URL('./', self.document ? document.currentScript.src : self.location.href).href, DB = 'vault ' + BASE, HOURS = 12, ROUNDS = 3000000;
 
   function store(mode, run) {
     return new Promise(function (done, fail) {
