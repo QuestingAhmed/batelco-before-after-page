@@ -46,33 +46,25 @@ button:disabled{opacity:.7;cursor:default}
   }
   // Ctrl+F5 goes around the worker and lands here although the passphrase was given: go back in, once.
   var tried = false;
-  // A link that ends in #key-<passphrase> opens by itself. The part after # is never sent to the server, and it leaves the address bar once used.
-  function fromLink() { var m = /^#key-([a-z0-9-]+)$/i.exec(location.hash); return m && m[1]; }
   try { tried = sessionStorage.getItem('team-retry') === '1'; sessionStorage.removeItem('team-retry'); } catch (e) { tried = true; }
-  if (!tried && !fromLink()) vault.savedKey().then(function (key) {
+  if (!tried) vault.savedKey().then(function (key) {
     if (!key) return;
     return vault.manifest(key).then(function () { sessionStorage.setItem('team-retry', '1'); return enter(); });
   }).catch(function () {});
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    open(input.value);
-  });
-  function open(typed) {
     if (button.disabled) return;
     button.disabled = true; button.textContent = 'Opening…'; error.textContent = '';
-    vault.unlock(typed).then(function (right) {
-      if (right) { if (fromLink()) history.replaceState(null, '', location.pathname + location.search); return enter(); }
+    vault.unlock(input.value).then(function (right) {
+      if (right) return enter();
       error.textContent = 'That passphrase is not right.';
       button.disabled = false; button.textContent = 'Open'; input.select();
     }).catch(function () {
       error.textContent = 'The page could not be loaded. Check the connection and try again.';
       button.disabled = false; button.textContent = 'Open';
     });
-  }
-  function openLink() { if (fromLink()) open(fromLink()); }
-  window.addEventListener('hashchange', openLink);
-  openLink();
+  });
 })();
 </script>
 </body>
